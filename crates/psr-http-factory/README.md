@@ -7,7 +7,7 @@ psr/http-factory copyright PHP-FIG. Unofficial.
 | Contract | Source | Evidence |
 |---|---|---|
 | `RequestFactoryInterface`: `createRequest()` from a method and a `UriInterface\|string` (`UriArg`) | `RequestFactoryInterface.php` | `tests/main.rs` implements it |
-| `ResponseFactoryInterface`: `createResponse()` from a code and a reason phrase | `ResponseFactoryInterface.php` | `tests/main.rs` |
+| `ResponseFactoryInterface`: `createResponse()` from a code and a reason phrase (`None` = argument omitted) | `ResponseFactoryInterface.php` | `tests/main.rs` |
 | `ServerRequestFactoryInterface`: `createServerRequest()`, server parameters kept as given | `ServerRequestFactoryInterface.php` | `tests/main.rs` |
 | `StreamFactoryInterface`: from a string, a file and mode, or a php-value `Resource` | `StreamFactoryInterface.php` | `tests/main.rs` |
 | `UploadedFileFactoryInterface` (`UPLOAD_ERR_OK` is the default error) | `UploadedFileFactoryInterface.php` | `tests/main.rs` |

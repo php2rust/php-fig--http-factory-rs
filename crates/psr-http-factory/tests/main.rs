@@ -870,8 +870,8 @@ impl RequestFactoryInterface for Factory {
 impl ResponseFactoryInterface for Factory {
     type Response = Response;
 
-    fn create_response(&self, code: i64, reason_phrase: &[u8]) -> Response {
-        let reason = match (reason_phrase, code) {
+    fn create_response(&self, code: i64, reason_phrase: Option<&[u8]>) -> Response {
+        let reason = match (reason_phrase.unwrap_or_default(), code) {
             (b"", 200) => "OK".into(),
             (b"", 404) => "Not Found".into(),
             (phrase, _) => phrase.into(),
@@ -1007,7 +1007,7 @@ fn create_request_throws_for_an_invalid_uri() {
 
 #[test]
 fn create_response_uses_the_default_reason_phrase() {
-    let response = Factory.create_response(200, b"");
+    let response = Factory.create_response(200, None);
     assert_eq!(
         (response.get_status_code(), response.get_reason_phrase()),
         (200, "OK".into())
@@ -1016,7 +1016,7 @@ fn create_response_uses_the_default_reason_phrase() {
 
 #[test]
 fn create_response_keeps_a_given_reason_phrase() {
-    let response = Factory.create_response(404, b"Gone Away");
+    let response = Factory.create_response(404, Some(b"Gone Away"));
     assert_eq!(
         (response.get_status_code(), response.get_reason_phrase()),
         (404, "Gone Away".into())
@@ -1129,7 +1129,7 @@ fn factories_work_through_trait_objects() {
         (
             streams.create_stream(b"x").to_php_string(),
             uris.create_uri(b"/a").unwrap().get_path(),
-            responses.create_response(204, b"").get_status_code(),
+            responses.create_response(204, None).get_status_code(),
         ),
         (PhpString::from("x"), PhpString::from("/a"), 204)
     );

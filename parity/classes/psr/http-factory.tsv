@@ -1,0 +1,7 @@
+# psr/http-factory at 2b4765fddfe3b508ac62f829e852b1501d3f6e8a: upstream file	classes	code lines	status	rust files
+src/RequestFactoryInterface.php	RequestFactoryInterface	5	ported	crates/psr-http-factory/src/request_factory.rs
+src/ResponseFactoryInterface.php	ResponseFactoryInterface	5	ported	crates/psr-http-factory/src/response_factory.rs
+src/ServerRequestFactoryInterface.php	ServerRequestFactoryInterface	5	ported	crates/psr-http-factory/src/server_request_factory.rs
+src/StreamFactoryInterface.php	StreamFactoryInterface	7	ported	crates/psr-http-factory/src/stream_factory.rs
+src/UploadedFileFactoryInterface.php	UploadedFileFactoryInterface	11	ported	crates/psr-http-factory/src/uploaded_file_factory.rs
+src/UriFactoryInterface.php	UriFactoryInterface	5	ported	crates/psr-http-factory/src/uri_factory.rs

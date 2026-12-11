@@ -1,3 +1,41 @@
 # php-fig--http-factory-rs
 
-Rust port of psr/http-factory 1.1.0 (upstream commit 2b4765fddfe3b508ac62f829e852b1501d3f6e8a).
+<a href="https://www.php2rust.io/"><img src="php2rust.svg" alt="php2rust — PHP to Rust" width="360" height="88"></a>
+
+[Website](https://www.php2rust.io/) · [All projects](https://github.com/php2rust)
+
+## Purpose
+
+The main purpose of php2rust is to support the migration of applications
+built on PHP's Symfony framework to Rust. The long-term goal is to replace
+all non-Rust code in those applications while preserving application behavior.
+
+Dependencies are ported as separate projects to keep the code modular,
+reduce complexity, and make each component easier to develop and maintain.
+
+**These ports are migration components, not drop-in replacements for PHP
+packages.** They provide building blocks for converting applications to Rust;
+they are not intended to be installed in an existing PHP application as
+package substitutes. Supported behavior is limited to each project's
+documented scope.
+
+An unofficial Rust port of [psr/http-factory](https://github.com/php-fig/http-factory) 1.1.0 (PSR-17), the factory interfaces that nyholm/psr7 implements and symfony/http-client's `Psr18Client` and `HttplugClient` use. It builds on [php-fig--http-message-rs](https://github.com/php2rust/php-fig--http-message-rs). The upstream revision is pinned in `parity/packages.tsv`; the [crate README](crates/psr-http-factory/README.md) lists its contract.
+
+## Checks
+
+There is no hosted CI. Run every gate locally, from any directory:
+
+```sh
+python scripts/port_check.py
+```
+
+It runs `cargo +nightly fmt --check` (rustfmt.toml has nightly-only options),
+clippy with `-D warnings` (the workspace has no optional features, so
+this covers `--all-features`), `cargo test --workspace --all-features`,
+the script tests and the sources, parity and classes checks.
+It reuses `dev_check.py full`, which runs the same with
+the pinned toolchain's `cargo fmt`. Every check runs even after a
+failure; the failures are listed at the end.
+
+Not affiliated with or endorsed by PHP-FIG. See LICENSE and LICENSE-UPSTREAM for copyright and license notices.
+

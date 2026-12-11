@@ -1,0 +1,7 @@
+# rust file	package	upstream path	reference
+crates/psr-http-factory/src/request_factory.rs	psr/http-factory	src/RequestFactoryInterface.php	2b4765fddfe3b508ac62f829e852b1501d3f6e8a
+crates/psr-http-factory/src/response_factory.rs	psr/http-factory	src/ResponseFactoryInterface.php	2b4765fddfe3b508ac62f829e852b1501d3f6e8a
+crates/psr-http-factory/src/server_request_factory.rs	psr/http-factory	src/ServerRequestFactoryInterface.php	2b4765fddfe3b508ac62f829e852b1501d3f6e8a
+crates/psr-http-factory/src/stream_factory.rs	psr/http-factory	src/StreamFactoryInterface.php	2b4765fddfe3b508ac62f829e852b1501d3f6e8a
+crates/psr-http-factory/src/uploaded_file_factory.rs	psr/http-factory	src/UploadedFileFactoryInterface.php	2b4765fddfe3b508ac62f829e852b1501d3f6e8a
+crates/psr-http-factory/src/uri_factory.rs	psr/http-factory	src/UriFactoryInterface.php	2b4765fddfe3b508ac62f829e852b1501d3f6e8a

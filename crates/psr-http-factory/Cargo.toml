@@ -1,0 +1,14 @@
+[package]
+name = "psr-http-factory"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of psr/http-factory (PSR-17): the factory interfaces for PSR-7 requests, responses, streams, uploaded files and URIs"
+
+[dependencies]
+php-value = { workspace = true }
+psr-http-message = { workspace = true }
+
+[lints]
+workspace = true

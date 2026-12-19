@@ -77,18 +77,19 @@ impl StreamInterface for MemoryStream {
         PhpString::from(buffer.bytes.clone())
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         self.buffer().closed = true;
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
-        self.close();
+        self.buffer().closed = true;
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let buffer = self.buffer();
-        (!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap())
+        Ok((!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap()))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -942,7 +943,10 @@ impl UploadedFileFactoryInterface for Factory {
         if !stream.is_readable() {
             return Err(invalid("Stream is not readable"));
         }
-        let size = size.or_else(|| stream.get_size());
+        let size = match size {
+            Some(size) => Some(size),
+            None => stream.get_size()?,
+        };
         Ok(Arc::new(File {
             stream,
             moved: Mutex::new(false),

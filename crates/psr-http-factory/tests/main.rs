@@ -68,13 +68,13 @@ impl MemoryStream {
 }
 
 impl StreamInterface for MemoryStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         let mut buffer = self.buffer();
         if buffer.closed {
-            return PhpString::from("");
+            return Err(runtime("Stream is detached"));
         }
         buffer.position = buffer.bytes.len();
-        PhpString::from(buffer.bytes.clone())
+        Ok(PhpString::from(buffer.bytes.clone()))
     }
 
     fn close(&self) -> Result<(), Thrown> {
@@ -1043,7 +1043,7 @@ fn create_server_request_keeps_server_params_as_given() {
 #[test]
 fn create_stream_holds_the_content() {
     let stream = Factory.create_stream(b"abc");
-    assert_eq!(stream.to_php_string(), PhpString::from("abc"));
+    assert_eq!(stream.to_php_string().unwrap(), PhpString::from("abc"));
 }
 
 #[test]
@@ -1054,7 +1054,10 @@ fn create_stream_from_file_reads_the_file() {
         .create_stream_from_file(path.to_string_lossy().as_bytes(), b"r")
         .unwrap();
     fs::remove_file(&path).unwrap();
-    assert_eq!(stream.to_php_string(), PhpString::from("file body"));
+    assert_eq!(
+        stream.to_php_string().unwrap(),
+        PhpString::from("file body")
+    );
 }
 
 #[test]
@@ -1078,7 +1081,10 @@ fn create_stream_from_file_throws_invalid_argument_for_an_invalid_mode() {
 #[test]
 fn create_stream_from_resource_reads_the_resource() {
     let stream = Factory.create_stream_from_resource(php_stream::temp_stream(b"from resource"));
-    assert_eq!(stream.to_php_string(), PhpString::from("from resource"));
+    assert_eq!(
+        stream.to_php_string().unwrap(),
+        PhpString::from("from resource")
+    );
 }
 
 #[test]
@@ -1131,7 +1137,7 @@ fn factories_work_through_trait_objects() {
     let responses: &dyn ResponseFactoryInterface<Response = Response> = &Factory;
     assert_eq!(
         (
-            streams.create_stream(b"x").to_php_string(),
+            streams.create_stream(b"x").to_php_string().unwrap(),
             uris.create_uri(b"/a").unwrap().get_path(),
             responses.create_response(204, None).get_status_code(),
         ),

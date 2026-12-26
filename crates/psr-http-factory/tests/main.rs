@@ -21,9 +21,9 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::{env, fs, process, str};
 
-use php_value::stream::{self as php_stream, Resource};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use psr_http_factory::{
+use php2rs_compatibility_tools::value::stream::{self as php_stream, Resource};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_php_fig_http_factory::{
     RequestFactoryInterface, ResponseFactoryInterface, ServerRequestFactoryInterface,
     StreamFactoryInterface, UPLOAD_ERR_OK, UploadedFileFactoryInterface, UriArg,
     UriFactoryInterface,
@@ -68,27 +68,28 @@ impl MemoryStream {
 }
 
 impl StreamInterface for MemoryStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         let mut buffer = self.buffer();
         if buffer.closed {
-            return PhpString::from("");
+            return Err(runtime("Stream is detached"));
         }
         buffer.position = buffer.bytes.len();
-        PhpString::from(buffer.bytes.clone())
+        Ok(PhpString::from(buffer.bytes.clone()))
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         self.buffer().closed = true;
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
-        self.close();
+        self.buffer().closed = true;
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let buffer = self.buffer();
-        (!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap())
+        Ok((!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap()))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -248,17 +249,17 @@ impl UriInterface for SimpleUri {
         .shared())
     }
 
-    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Uri {
+    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Result<Uri, Thrown> {
         let mut user_info = user.to_vec();
         if let Some(password) = password.filter(|p| !p.is_empty() && !user.is_empty()) {
             user_info.push(b':');
             user_info.extend_from_slice(password);
         }
-        Self {
+        Ok(Self {
             user_info,
             ..self.clone()
         }
-        .shared()
+        .shared())
     }
 
     fn with_host(&self, host: &[u8]) -> Result<Uri, Thrown> {
@@ -410,10 +411,10 @@ macro_rules! message {
                 self.message.version.clone()
             }
 
-            fn with_protocol_version(&self, version: &[u8]) -> Self {
+            fn with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
                 let mut copy = self.clone();
                 copy.message.version = version.into();
-                copy
+                Ok(copy)
             }
 
             fn get_headers(&self) -> Headers {
@@ -530,11 +531,11 @@ impl RequestInterface for Request {
         target.into()
     }
 
-    fn with_request_target(&self, request_target: &[u8]) -> Self {
-        Self {
+    fn with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
+        Ok(Self {
             target: Some(request_target.into()),
             ..self.clone()
-        }
+        })
     }
 
     fn get_method(&self) -> PhpString {
@@ -555,12 +556,12 @@ impl RequestInterface for Request {
         Arc::clone(&self.uri)
     }
 
-    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Self {
-        Self {
+    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Result<Self, Thrown> {
+        Ok(Self {
             uri,
             ..self.clone()
         }
-        .with_uri_host(preserve_host)
+        .with_uri_host(preserve_host))
     }
 }
 
@@ -686,11 +687,11 @@ impl RequestInterface for ServerRequest {
         self.request.get_request_target()
     }
 
-    fn with_request_target(&self, request_target: &[u8]) -> Self {
-        Self {
-            request: self.request.with_request_target(request_target),
+    fn with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
+        Ok(Self {
+            request: self.request.with_request_target(request_target)?,
             ..self.clone()
-        }
+        })
     }
 
     fn get_method(&self) -> PhpString {
@@ -708,11 +709,11 @@ impl RequestInterface for ServerRequest {
         self.request.get_uri()
     }
 
-    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Self {
-        Self {
-            request: self.request.with_uri(uri, preserve_host),
+    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Result<Self, Thrown> {
+        Ok(Self {
+            request: self.request.with_uri(uri, preserve_host)?,
             ..self.clone()
-        }
+        })
     }
 }
 
@@ -870,17 +871,22 @@ impl RequestFactoryInterface for Factory {
 impl ResponseFactoryInterface for Factory {
     type Response = Response;
 
-    fn create_response(&self, code: i64, reason_phrase: Option<&[u8]>) -> Response {
+    fn create_response(&self, code: i64, reason_phrase: Option<&[u8]>) -> Result<Response, Thrown> {
+        if !(100..=599).contains(&code) {
+            return Err(invalid(
+                "Status code has to be an integer between 100 and 599",
+            ));
+        }
         let reason = match (reason_phrase.unwrap_or_default(), code) {
             (b"", 200) => "OK".into(),
             (b"", 404) => "Not Found".into(),
             (phrase, _) => phrase.into(),
         };
-        Response {
+        Ok(Response {
             message: Message::new(),
             status: code,
             reason,
-        }
+        })
     }
 }
 
@@ -901,8 +907,8 @@ impl ServerRequestFactoryInterface for Factory {
 }
 
 impl StreamFactoryInterface for Factory {
-    fn create_stream(&self, content: &[u8]) -> Stream {
-        MemoryStream::shared(content)
+    fn create_stream(&self, content: &[u8]) -> Result<Stream, Thrown> {
+        Ok(MemoryStream::shared(content))
     }
 
     fn create_stream_from_file(&self, filename: &[u8], mode: &[u8]) -> Result<Stream, Thrown> {
@@ -921,12 +927,12 @@ impl StreamFactoryInterface for Factory {
         Ok(MemoryStream::shared(&bytes))
     }
 
-    fn create_stream_from_resource(&self, resource: Resource) -> Stream {
+    fn create_stream_from_resource(&self, resource: Resource) -> Result<Stream, Thrown> {
         let bytes = php_stream::stream_get_contents(&resource, None, -1)
             .ok()
             .flatten()
             .unwrap_or_default();
-        MemoryStream::shared(&bytes)
+        Ok(MemoryStream::shared(&bytes))
     }
 }
 
@@ -942,7 +948,10 @@ impl UploadedFileFactoryInterface for Factory {
         if !stream.is_readable() {
             return Err(invalid("Stream is not readable"));
         }
-        let size = size.or_else(|| stream.get_size());
+        let size = match size {
+            Some(size) => Some(size),
+            None => stream.get_size()?,
+        };
         Ok(Arc::new(File {
             stream,
             moved: Mutex::new(false),
@@ -1007,7 +1016,7 @@ fn create_request_throws_for_an_invalid_uri() {
 
 #[test]
 fn create_response_uses_the_default_reason_phrase() {
-    let response = Factory.create_response(200, None);
+    let response = Factory.create_response(200, None).unwrap();
     assert_eq!(
         (response.get_status_code(), response.get_reason_phrase()),
         (200, "OK".into())
@@ -1016,11 +1025,17 @@ fn create_response_uses_the_default_reason_phrase() {
 
 #[test]
 fn create_response_keeps_a_given_reason_phrase() {
-    let response = Factory.create_response(404, Some(b"Gone Away"));
+    let response = Factory.create_response(404, Some(b"Gone Away")).unwrap();
     assert_eq!(
         (response.get_status_code(), response.get_reason_phrase()),
         (404, "Gone Away".into())
     );
+}
+
+#[test]
+fn create_response_throws_what_the_implementation_throws() {
+    let error = Factory.create_response(700, None).err().unwrap();
+    assert_eq!(error.class, "InvalidArgumentException");
 }
 
 #[test]
@@ -1038,8 +1053,8 @@ fn create_server_request_keeps_server_params_as_given() {
 
 #[test]
 fn create_stream_holds_the_content() {
-    let stream = Factory.create_stream(b"abc");
-    assert_eq!(stream.to_php_string(), PhpString::from("abc"));
+    let stream = Factory.create_stream(b"abc").unwrap();
+    assert_eq!(stream.to_php_string().unwrap(), PhpString::from("abc"));
 }
 
 #[test]
@@ -1050,7 +1065,10 @@ fn create_stream_from_file_reads_the_file() {
         .create_stream_from_file(path.to_string_lossy().as_bytes(), b"r")
         .unwrap();
     fs::remove_file(&path).unwrap();
-    assert_eq!(stream.to_php_string(), PhpString::from("file body"));
+    assert_eq!(
+        stream.to_php_string().unwrap(),
+        PhpString::from("file body")
+    );
 }
 
 #[test]
@@ -1073,15 +1091,20 @@ fn create_stream_from_file_throws_invalid_argument_for_an_invalid_mode() {
 
 #[test]
 fn create_stream_from_resource_reads_the_resource() {
-    let stream = Factory.create_stream_from_resource(php_stream::temp_stream(b"from resource"));
-    assert_eq!(stream.to_php_string(), PhpString::from("from resource"));
+    let stream = Factory
+        .create_stream_from_resource(php_stream::temp_stream(b"from resource"))
+        .unwrap();
+    assert_eq!(
+        stream.to_php_string().unwrap(),
+        PhpString::from("from resource")
+    );
 }
 
 #[test]
 fn create_uploaded_file_reads_the_size_from_the_stream() {
     let file = Factory
         .create_uploaded_file(
-            Factory.create_stream(b"12345"),
+            Factory.create_stream(b"12345").unwrap(),
             None,
             UPLOAD_ERR_OK,
             Some(b"a.txt"),
@@ -1127,9 +1150,16 @@ fn factories_work_through_trait_objects() {
     let responses: &dyn ResponseFactoryInterface<Response = Response> = &Factory;
     assert_eq!(
         (
-            streams.create_stream(b"x").to_php_string(),
+            streams
+                .create_stream(b"x")
+                .unwrap()
+                .to_php_string()
+                .unwrap(),
             uris.create_uri(b"/a").unwrap().get_path(),
-            responses.create_response(204, None).get_status_code(),
+            responses
+                .create_response(204, None)
+                .unwrap()
+                .get_status_code(),
         ),
         (PhpString::from("x"), PhpString::from("/a"), 204)
     );

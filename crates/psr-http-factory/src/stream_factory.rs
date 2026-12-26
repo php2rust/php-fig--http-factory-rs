@@ -2,15 +2,18 @@
 //!
 //! Upstream: psr/http-factory src/StreamFactoryInterface.php
 
-use php_value::Thrown;
-use php_value::stream::Resource;
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::stream::Resource;
 use psr_http_message::Stream;
 
 /// `Psr\Http\Message\StreamFactoryInterface`.
 pub trait StreamFactoryInterface {
     /// `createStream()`: a new stream with this content (PHP's default is
     /// `''`). The stream SHOULD use a temporary resource.
-    fn create_stream(&self, content: &[u8]) -> Stream;
+    ///
+    /// The interface documents no exception; what an implementation throws
+    /// goes to the caller.
+    fn create_stream(&self, content: &[u8]) -> Result<Stream, Thrown>;
 
     /// `createStreamFromFile()`: a stream over the file or stream URI
     /// `filename`, opened with `mode` as `fopen()` takes it (PHP's default
@@ -23,8 +26,8 @@ pub trait StreamFactoryInterface {
     /// `createStreamFromResource()`: a stream over an open PHP resource,
     /// which MUST be readable and may be writable.
     ///
-    /// The interface documents no exception, but PHP implementations
-    /// throw `InvalidArgumentException` for a value that is not a stream
-    /// resource; a [`Resource`] always is one, so this cannot fail.
-    fn create_stream_from_resource(&self, resource: Resource) -> Stream;
+    /// The interface documents no exception; what an implementation throws
+    /// goes to the caller. A value that is not a stream resource, for which
+    /// implementations throw `InvalidArgumentException`, cannot be given.
+    fn create_stream_from_resource(&self, resource: Resource) -> Result<Stream, Thrown>;
 }

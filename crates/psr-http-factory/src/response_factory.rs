@@ -2,6 +2,7 @@
 //!
 //! Upstream: psr/http-factory src/ResponseFactoryInterface.php
 
+use php2rs_compatibility_tools::value::Thrown;
 use psr_http_message::ResponseInterface;
 
 /// `Psr\Http\Message\ResponseFactoryInterface`.
@@ -18,5 +19,12 @@ pub trait ResponseFactoryInterface {
     /// the default `''`. Some implementations (nyholm/psr7) tell the two
     /// apart with `func_num_args()`: only an omitted argument gets the
     /// suggested phrase.
-    fn create_response(&self, code: i64, reason_phrase: Option<&[u8]>) -> Self::Response;
+    ///
+    /// The interface documents no exception, but implementations throw
+    /// `InvalidArgumentException` for a code or a phrase that they refuse.
+    fn create_response(
+        &self,
+        code: i64,
+        reason_phrase: Option<&[u8]>,
+    ) -> Result<Self::Response, Thrown>;
 }

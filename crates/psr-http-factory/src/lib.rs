@@ -26,7 +26,7 @@ pub mod stream_factory;
 pub mod uploaded_file_factory;
 pub mod uri_factory;
 
-pub use php_value::{PhpArray, PhpString, Thrown};
+pub use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown};
 pub use psr_http_message::{Stream, UploadedFile, Uri};
 pub use request_factory::{RequestFactoryInterface, UriArg};
 pub use response_factory::ResponseFactoryInterface;

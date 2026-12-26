@@ -2,7 +2,7 @@
 //!
 //! Upstream: psr/http-factory src/RequestFactoryInterface.php
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 use psr_http_message::{RequestInterface, Uri};
 
 /// The `UriInterface|string` URI argument of `createRequest()` and

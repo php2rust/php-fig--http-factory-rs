@@ -1,13 +1,20 @@
 [package]
-name = "psr-http-factory"
-version = "0.1.0"
+name = "php2rs-php-fig-http-factory"
+# This crate's own version, then the version of psr/http-factory it ports.
+version = "0.1.0+1.1.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of psr/http-factory (PSR-17): the factory interfaces for PSR-7 requests, responses, streams, uploaded files and URIs"
+description = "Port of psr/http-factory to Rust, with the behaviour of the PHP package"
+repository = "https://github.com/php2rust/php-fig--http-factory-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "psr", "http-factory"]
+include = ["/src", "/README.md", "/LICENSE*"]
 
 [dependencies]
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 psr-http-message = { workspace = true }
 
 [lints]

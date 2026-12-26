@@ -2,7 +2,7 @@
 //!
 //! Upstream: psr/http-factory src/ServerRequestFactoryInterface.php
 
-use php_value::{PhpArray, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown};
 use psr_http_message::ServerRequestInterface;
 
 use crate::request_factory::UriArg;

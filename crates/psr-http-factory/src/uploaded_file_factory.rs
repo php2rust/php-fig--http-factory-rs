@@ -2,7 +2,7 @@
 //!
 //! Upstream: psr/http-factory src/UploadedFileFactoryInterface.php
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use psr_http_message::{Stream, UploadedFile};
 
 /// PHP's `UPLOAD_ERR_OK`: the default error code of

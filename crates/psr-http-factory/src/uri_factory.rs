@@ -2,7 +2,7 @@
 //!
 //! Upstream: psr/http-factory src/UriFactoryInterface.php
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use psr_http_message::Uri;
 
 /// `Psr\Http\Message\UriFactoryInterface`.

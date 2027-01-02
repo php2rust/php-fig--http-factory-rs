@@ -39,7 +39,7 @@ impl From<PhpString> for UriArg {
     }
 }
 
-/// `Psr\Http\Message\RequestFactoryInterface`.
+/// `Psr\Http\Message\RequestFactoryInterface`: makes PSR-7 requests.
 pub trait RequestFactoryInterface {
     /// The request type the factory creates.
     type Request: RequestInterface;

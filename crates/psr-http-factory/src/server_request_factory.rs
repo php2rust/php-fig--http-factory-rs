@@ -7,7 +7,8 @@ use psr_http_message::ServerRequestInterface;
 
 use crate::request_factory::UriArg;
 
-/// `Psr\Http\Message\ServerRequestFactoryInterface`.
+/// `Psr\Http\Message\ServerRequestFactoryInterface`: makes PSR-7 server
+/// requests.
 pub trait ServerRequestFactoryInterface {
     /// The server request type the factory creates.
     type ServerRequest: ServerRequestInterface;

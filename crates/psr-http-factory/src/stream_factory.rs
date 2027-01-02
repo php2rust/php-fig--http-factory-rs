@@ -6,7 +6,7 @@ use php2rs_compatibility_tools::value::Thrown;
 use php2rs_compatibility_tools::value::stream::Resource;
 use psr_http_message::Stream;
 
-/// `Psr\Http\Message\StreamFactoryInterface`.
+/// `Psr\Http\Message\StreamFactoryInterface`: makes PSR-7 streams.
 pub trait StreamFactoryInterface {
     /// `createStream()`: a new stream with this content (PHP's default is
     /// `''`). The stream SHOULD use a temporary resource.

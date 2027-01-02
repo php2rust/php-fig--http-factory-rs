@@ -4,18 +4,41 @@
 
 _php2rust is an independent project. It is not affiliated with, or endorsed by, the authors of the original PHP software._
 
-# PSR-17 HTTP factory interfaces
+# php2rs-php-fig-http-factory
 
-A port of `psr/http-factory` 1.1.0 (`2b4765fd`),
-the version symfony/http-client's Psr18Client tests install. MIT;
-psr/http-factory copyright PHP-FIG. Unofficial.
+An unofficial Rust port of
+[psr/http-factory](https://github.com/php-fig/http-factory) 1.1.0: the PSR-17
+interfaces of the factories for PSR-7 HTTP messages as Rust traits.
+
+[Documentation](https://docs.rs/php2rs-php-fig-http-factory) ·
+[Source](https://github.com/php2rust/php-fig--http-factory-rs/tree/main/crates/psr-http-factory) ·
+[Original PHP package](https://github.com/php-fig/http-factory)
+
+```toml
+[dependencies]
+php2rs-php-fig-http-factory = "0.1.0"
+```
+
+```rust
+use php2rs_php_fig_http_factory::{ResponseFactoryInterface, Thrown};
+
+/// Works with every factory that has the PSR-17 interface.
+fn not_found<F: ResponseFactoryInterface>(factory: &F) -> Result<F::Response, Thrown> {
+    // Without a reason phrase, the factory can choose one.
+    factory.create_response(404, None)
+}
+```
+
+Not affiliated with or endorsed by PHP-FIG (the PHP Framework Interoperability
+Group). MIT, as the original: see LICENSE and LICENSE-UPSTREAM for the
+licenses and copyright notices.
 
 | Contract | Source | Evidence |
 |---|---|---|
 | `RequestFactoryInterface`: `createRequest()` from a method and a `UriInterface\|string` (`UriArg`) | `RequestFactoryInterface.php` | `tests/main.rs` implements it |
 | `ResponseFactoryInterface`: `createResponse()` from a code and a reason phrase (`None` = argument omitted) | `ResponseFactoryInterface.php` | `tests/main.rs` |
 | `ServerRequestFactoryInterface`: `createServerRequest()`, server parameters kept as given | `ServerRequestFactoryInterface.php` | `tests/main.rs` |
-| `StreamFactoryInterface`: from a string, a file and mode, or a php-value `Resource` | `StreamFactoryInterface.php` | `tests/main.rs` |
+| `StreamFactoryInterface`: from a string, a file and mode, or a `Resource` | `StreamFactoryInterface.php` | `tests/main.rs` |
 | `UploadedFileFactoryInterface` (`UPLOAD_ERR_OK` is the default error) | `UploadedFileFactoryInterface.php` | `tests/main.rs` |
 | `UriFactoryInterface` | `UriFactoryInterface.php` | `tests/main.rs` |
 | The interface names, for implementations' `instanceof` | all | Constants only |

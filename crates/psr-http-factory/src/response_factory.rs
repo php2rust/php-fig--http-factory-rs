@@ -5,7 +5,7 @@
 use php2rs_compatibility_tools::value::Thrown;
 use psr_http_message::ResponseInterface;
 
-/// `Psr\Http\Message\ResponseFactoryInterface`.
+/// `Psr\Http\Message\ResponseFactoryInterface`: makes PSR-7 responses.
 pub trait ResponseFactoryInterface {
     /// The response type the factory creates.
     type Response: ResponseInterface;

@@ -1,9 +1,23 @@
-//! Port of psr/http-factory (PSR-17): the factory interfaces that create
-//! PSR-7 requests, responses, server requests, streams, uploaded files and
-//! URIs.
+//! An unofficial Rust port of
+//! [psr/http-factory](https://github.com/php-fig/http-factory) 1.1.0: the PSR-17
+//! interfaces of the factories for PSR-7 HTTP messages as Rust traits.
+//!
+//! ```
+//! use php2rs_php_fig_http_factory::{ResponseFactoryInterface, Thrown};
+//!
+//! /// Works with every factory that has the PSR-17 interface.
+//! fn not_found<F: ResponseFactoryInterface>(factory: &F) -> Result<F::Response, Thrown> {
+//!     // Without a reason phrase, the factory can choose one.
+//!     factory.create_response(404, None)
+//! }
+//! ```
+//!
+//! The [list of differences from PHP][differences] is in the repository.
+//!
+//! [differences]: https://github.com/php2rust/php-fig--http-factory-rs/blob/main/docs/differences.md
 //!
 //! Each PHP interface is a trait. Requests, responses and server requests
-//! are concrete types in psr-http-message (their `with*()` methods return
+//! are concrete types in php2rs-php-fig-http-message (their `with*()` methods return
 //! `Self`), so each factory names the type it creates as an associated
 //! type. Streams, URIs and uploaded files are shared trait objects there
 //! ([`Stream`], [`Uri`], [`UploadedFile`]), so the factories return those.

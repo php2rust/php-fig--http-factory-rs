@@ -9,7 +9,7 @@ use psr_http_message::{Stream, UploadedFile};
 /// `createUploadedFile()`.
 pub const UPLOAD_ERR_OK: i64 = 0;
 
-/// `Psr\Http\Message\UploadedFileFactoryInterface`.
+/// `Psr\Http\Message\UploadedFileFactoryInterface`: makes PSR-7 uploaded files.
 pub trait UploadedFileFactoryInterface {
     /// `createUploadedFile()`: a new uploaded file over `stream`. Without
     /// a `size`, the factory reads the size of the file. PHP's defaults:
